@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美食词汇大挑战 | Food Vocabulary Challenge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #E63946;
+            --primary-dark: #C1121F;
+            --secondary: #F4A261;
+            --accent: #2A9D8F;
+            --dark: #1D3557;
+            --light: #F1FAEE;
+            --cream: #FFF8F0;
+            --gold: #D4A574;
+            --shadow: 0 8px 32px rgba(29, 53, 87, 0.15);
+            --shadow-lg: 0 20px 60px rgba(29, 53, 87, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--cream);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--dark);
+        }
+
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(244, 162, 97, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(42, 157, 143, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(230, 57, 70, 0.06) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-food {
+            position: fixed;
+            font-size: 2rem;
+            opacity: 0.08;
+            pointer-events: none;
+            animation: float 20s infinite ease-in-out;
+            z-index: 0;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            33% { transform: translateY(-30px) rotate(10deg); }
+            66% { transform: translateY(15px) rotate(-5deg); }
+        }
+
+        .screen {
+            display: none;
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .home-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            color: var(--dark);
+            text-align: center;
+            margin-bottom: 10px;
+            line-height: 1.1;
+        }
+
+        .home-title span {
+            color: var(--primary);
+            display: inline-block;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .home-subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 20px;
+            max-width: 800px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow);
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .category-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .category-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .category-card.selected {
+            border-color: var(--primary);
+            background: #FFF5F5;
+        }
+
+        .category-card.selected::before {
+            transform: scaleX(1);
+        }
+
+        .cat-emoji {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .cat-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .cat-count {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .btn {
+            padding: 16px 50px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 8px 25px rgba(230, 57, 70, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(230, 57, 70, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--dark);
+            border: 2px solid var(--dark);
+            margin-left: 15px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--dark);
+            color: white;
+        }
+
+        .game-header {
+            width: 100%;
+            max-width: 700px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px 25px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .game-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .info-item .label {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .info-item .value {
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+
+        .progress-bar {
+            width: 120px;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--secondary));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .quit-btn {
+            background: none;
+            border: 2px solid #ddd;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .quit-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+        }
+
+        .question-type {
+            display: inline-block;
+            background: var(--light);
+            color: var(--accent);
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .question-emoji {
+            font-size: 5rem;
+            margin: 10px 0 20px;
+            display: block;
+            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .question-text .highlight {
+            color: var(--primary);
+            font-size: 2.2rem;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .option-btn {
+            padding: 18px 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: 2px solid #e0e0e0;
+            border-radius: 16px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            color: var(--dark);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            border-color: var(--primary);
+            background: #FFF5F5;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.correct {
+            background: #D4EDDA;
+            border-color: #28a745;
+            color: #155724;
+            animation: correctPulse 0.5s;
+        }
+
+        .option-btn.wrong {
+            background: #F8D7DA;
+            border-color: #dc3545;
+            color: #721c24;
+            animation: shake 0.5s;
+        }
+
+        .option-btn.disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+        }
+
+        .feedback.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .feedback.correct {
+            background: #D4EDDA;
+            color: #155724;
+        }
+
+        .feedback.wrong {
+            background: #F8D7DA;
+            color: #721c24;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+            padding: 12px 40px;
+            background: var(--dark);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+        }
+
+        .next-btn.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .next-btn:hover {
+            background: var(--primary);
+        }
+
+        .streak {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--secondary), #E9C46A);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: var(--shadow);
+            z-index: 100;
+            display: none;
+            animation: slideIn 0.3s;
+        }
+
+        .streak.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 24px;
+            padding: 50px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .result-emoji {
+            font-size: 5rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .result-title {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .result-score {
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--primary);
+            line-height: 1;
+            margin: 20px 0;
+        }
+
+        .result-score span {
+            font-size: 1.5rem;
+            color: #888;
+        }
+
+        .result-message {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 16px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--dark);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .review-section {
+            margin-top: 30px;
+            text-align: left;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .review-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .review-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .review-item.correct {
+            border-left: 4px solid #28a745;
+        }
+
+        .review-item.wrong {
+            border-left: 4px solid #dc3545;
+        }
+
+        .review-emoji {
+            font-size: 1.5rem;
+        }
+
+        .review-text {
+            flex: 1;
+        }
+
+        .review-cn {
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .review-en {
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .review-status {
+            font-size: 1.2rem;
+        }
+
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confettiFall 3s linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .timer-container {
+            width: 100%;
+            max-width: 700px;
+            margin-bottom: 15px;
+        }
+
+        .timer-bar {
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--secondary));
+            border-radius: 3px;
+            transition: width 1s linear;
+        }
+
+        .timer-fill.urgent {
+            background: linear-gradient(90deg, var(--primary), #ff6b6b);
+        }
+
+        @media (max-width: 600px) {
+            .category-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            .game-card {
+                padding: 25px 20px;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .result-card {
+                padding: 30px 20px;
+            }
+        }
+
+        .hint-btn {
+            background: none;
+            border: 2px dashed var(--secondary);
+            color: var(--secondary);
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+
+        .hint-btn:hover {
+            background: var(--secondary);
+            color: white;
+            border-style: solid;
+        }
+
+        .hint-text {
+            margin-top: 10px;
+            font-size: 0.95rem;
+            color: var(--secondary);
+            font-style: italic;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .hint-text.show {
+            opacity: 1;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .diff-btn {
+            padding: 10px 25px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .diff-btn.active {
+            background: var(--dark);
+            color: white;
+            border-color: var(--dark);
+        }
+
+        .diff-btn:hover:not(.active) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="bg-pattern"></div>
+
+    <div class="floating-food" style="top:10%;left:5%;">🥟</div>
+    <div class="floating-food" style="top:20%;right:8%;animation-delay:-5s;">🍕</div>
+    <div class="floating-food" style="top:60%;left:3%;animation-delay:-10s;">🍜</div>
+    <div class="floating-food" style="top:70%;right:5%;animation-delay:-15s;">🥗</div>
+    <div class="floating-food" style="top:40%;left:8%;animation-delay:-8s;">🍰</div>
+    <div class="floating-food" style="top:85%;left:50%;animation-delay:-12s;">🍣</div>
+
+    <div class="streak" id="streakIndicator">
+        🔥 <span id="streakCount">0</span> 连击!
+    </div>
+
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <!-- HOME SCREEN -->
+    <div class="screen active" id="homeScreen">
+        <div class="home-title">
+            美食词汇<br><span>大挑战</span>
+        </div>
+        <div class="home-subtitle">Food Vocabulary Challenge — 中英双语美食词汇学习</div>
+
+        <div class="difficulty-selector">
+            <button class="diff-btn active" data-diff="easy">简单 (10题)</button>
+            <button class="-btn" data-diff="medium">中等 (20题)</button>
+            <button class="diff-btn" data-diff="hard">困难 (30题)</button>
+        </div>
+
+        <div class="category-grid" id="categoryGrid">
+            <div class="category-card selected" data-category="chinese">
+                <span class="cat-emoji">🥢</span>
+                <div class="cat-name">中餐主食</div>
+                <div class="cat-count">中式主食与菜肴</div>
+            </div>
+            <div class="category-card selected" data-category="western">
+                <span class="cat-emoji">🍽️</span>
+                <div class="cat-name">西餐主食</div>
+                <div class="cat-count">西式主食与菜肴</div>
+            </div>
+            <div class="category-card selected" data-category="ingredients">
+                <span class="cat-emoji">🥬</span>
+                <div class="cat-name">食材原料</div>
+                <div class="cat-count">肉类、蔬菜、海鲜</div>
+            </div>
+            <div class="category-card selected" data-category="seasonings">
+                <span class="cat-emoji">🧂</span>
+                <div class="cat-name">调味品</div>
+                <div class="cat-count">香料、酱料、调料</div>
+            </div>
+            <div class="category-card selected" data-category="desserts">
+                <span class="cat-emoji">🍰</span>
+                <div class="cat-name">甜点饮品</div>
+                <div class="cat-count">甜品、饮料、水果</div>
+            </div>
+            <div class="category-card selected" data-category="cooking">
+                <span class="cat-emoji">🔥</span>
+                <div class="cat-name">烹饪方式</div>
+                <div class="cat-count">烹饪动词与方法</div>
+            </div>
+        </div>
+
+        <div>
+            <button class="btn btn-primary" id="startBtn">开始挑战</button>
+            <button class="btn btn-secondary" id="randomBtn">随机模式</button>
+        </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div class="screen" id="gameScreen">
+        <div class="game-header">
+            <div class="game-info">
+                <div class="info-item">
+                    <span class="label">得分</span>
+                    <span class="value" id="scoreDisplay">0</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">题目</span>
+                    <span class="value"><span id="currentQ">1</span>/<span id="totalQ">10</span></span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+            <button class="quit-btn" id="quitBtn">退出</button>
+        </div>
+
+        <div class="timer-container">
+            <div class="timer-bar">
+                <div class="timer-fill" id="timerFill" style="width: 100%"></div>
+            </div>
+        </div>
+
+        <div class="game-card" id="gameCard">
+            <div class="question-type" id="questionType">选择正确的中文翻译</div>
+            <div class="question-emoji" id="questionEmoji">🥟</div>
+            <div class="question-text" id="questionText">
+                "<span class="highlight" id="questionWord">Dumpling</span>" 是什么意思？
+            </div>
+            <div class="options-grid" id="optionsGrid"></div>
+            <button class="hint-btn" id="hintBtn">💡 提示</button>
+            <div class="hint-text" id="hintText"></div>
+            <div class="feedback" id="feedback"></div>
+            <button class="next-btn" id="nextBtn">下一题 →</button>
+        </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div class="screen" id="resultScreen">
+        <div class="result-card">
+            <span class="result-emoji" id="resultEmoji">🏆</span>
+            <div class="result-title" id="resultTitle">挑战完成!</div>
+            <div class="result-score">
+                <span id="finalScore">0</span><span>/</span><span id="finalTotal">0</span>
+            </div>
+            <div class="result-message" id="resultMessage">太棒了！你的美食词汇掌握得很不错！</div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="statCorrect">0</div>
+                    <div class="stat-label">正确</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="statWrong">0</div>
+                    <div class="stat-label">错误</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="statAccuracy">0%</div>
+                    <div class="stat-label">正确率</div>
+                </div>
+            </div>
+
+            <div class="review-section" id="reviewSection">
+                <div class="review-title">📋 答题回顾</div>
+                <div id="reviewList"></div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <button class="btn btn-primary" id="restartBtn">再来一次</button>
+                <button class="btn btn-secondary" id="homeBtn">返回首页</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===================== VOCABULARY DATA =====================
+        const vocabulary = {
+            chinese: [
+                { cn: "饺子", en: "Dumpling", emoji: "🥟", hint: "中国传统面食，薄皮包馅" },
+                { cn: "面条", en: "Noodles", emoji: "🍜", hint: "用面粉制作的细长条状食物" },
+                { cn: "炒饭", en: "Fried Rice", emoji: "🍚", hint: "用米饭和配料炒制而成" },
+                { cn: "包子", en: "Steamed Bun", emoji: "🥟", hint: "发酵面团包裹馅料的蒸制食品" },
+                { cn: "春卷", en: "Spring Roll", emoji: "🌯", hint: "薄面皮包裹蔬菜或肉馅油炸" },
+                { cn: "麻婆豆腐", en: "Mapo Tofu", emoji: "🍲", hint: "四川名菜，豆腐配辣酱" },
+                { cn: "宫保鸡丁", en: "Kung Pao Chicken", emoji: "🍗", hint: "川菜经典，鸡肉配花生" },
+                { cn: "北京烤鸭", en: "Peking Duck", emoji: "🦆", hint: "北京名菜，皮脆肉嫩" },
+                { cn: "小笼包", en: "Soup Dumpling", emoji: "🥟", hint: "皮薄汁多的蒸饺" },
+                { cn: "馄饨", en: "Wonton", emoji: "🥟", hint: "薄皮小饺子，常做汤食" },
+                { cn: "粥", en: "Congee / Porridge", emoji: "🥣", hint: "米煮成的浓稠液体食物" },
+                { cn: "煎饼果子", en: "Jianbing", emoji: "🌯", hint: "天津街头小吃，薄脆饼" },
+                { cn: "火锅", en: "Hot Pot", emoji: "🍲", hint: "边煮边吃的中式餐饮方式" },
+                { cn: "拉面", en: "Ramen / Hand-pulled Noodles", emoji: "🍜", hint: "手工拉制的面条" },
+                { cn: "烧麦", en: "Shumai", emoji: "🥟", hint: "顶部开口的蒸制点心" },
+                { cn: "粽子", en: "Zongzi / Rice Dumpling", emoji: "🍙", hint: "端午节传统食品，竹叶包糯米" },
+                { cn: "汤圆", en: "Tangyuan / Glutinous Rice Ball", emoji: "🍡", hint: "元宵节甜品，糯米团子" },
+                { cn: "月饼", en: "Mooncake", emoji: "🥮", hint: "中秋节传统糕点" },
+                { cn: "油条", en: "Youtiao / Fried Dough Stick", emoji: "🥖", hint: "油炸长条状面食" },
+                { cn: "豆浆", en: "Soy Milk", emoji: "🥛", hint: "黄豆磨制而成的饮品" }
+            ],
+            western: [
+                { cn: "披萨", en: "Pizza", emoji: "🍕", hint: "意大利圆形烤饼，上面铺配料" },
+                { cn: "汉堡", en: "Hamburger", emoji: "🍔", hint: "面包夹肉饼的快餐食品" },
+                { cn: "意大利面", en: "Pasta / Spaghetti", emoji: "🍝", hint: "意大利传统面条" },
+                { cn: "牛排", en: "Steak", emoji: "🥩", hint: "煎或烤的厚切牛肉" },
+                { cn: "三明治", en: "Sandwich", emoji: "🥪", hint: "两片面包夹馅料" },
+                { cn: "沙拉", en: "Salad", emoji: "🥗", hint: "生蔬菜混合的冷盘" },
+                { cn: "炸鸡", en: "Fried Chicken", emoji: "🍗", hint: "油炸的鸡肉" },
+                { cn: "热狗", en: "Hot Dog", emoji: "🌭", hint: "面包夹香肠" },
+                { cn: "薯条", en: "French Fries", emoji: "🍟", hint: "油炸土豆条" },
+                { cn: "烤肉", en: "Barbecue / BBQ", emoji: "🍖", hint: "炭火烤制的肉类" },
+                { cn: "千层面", en: "Lasagna", emoji: "🍲", hint: "多层意大利面片夹肉酱" },
+                { cn: "法棍", en: "Baguette", emoji: "🥖", hint: "法国长条形硬面包" },
+                { cn: "可颂", en: "Croissant", emoji: "🥐", hint: "法式黄油酥皮面包" },
+                { cn: "华夫饼", en: "Waffle", emoji: "🧇", hint: "网格状的烤饼" },
+                { cn: "煎蛋卷", en: "Omelette", emoji: "🍳", hint: "煎制的鸡蛋卷" },
+                { cn: "烤鸡", en: "Roast Chicken", emoji: "🍗", hint: "烤箱烤制的整鸡" },
+                { cn: "奶油汤", en: "Cream Soup", emoji: "🥣", hint: "加入奶油的浓汤" },
+                { cn: "肉丸", en: "Meatball", emoji: "🍡", hint: "圆形肉团" },
+                { cn: "派", en: "Pie", emoji: "🥧", hint: "面皮包裹馅料的烘焙食品" },
+                { cn: "塔可", en: "Taco", emoji: "🌮", hint: "墨西哥玉米饼卷馅料" }
+            ],
+            ingredients: [
+                { cn: "牛肉", en: "Beef", emoji: "🥩", hint: "牛的肉类" },
+                { cn: "猪肉", en: "Pork", emoji: "🥓", hint: "猪的肉类" },
+                { cn: "鸡肉", en: "Chicken", emoji: "🍗", hint: "鸡的肉类" },
+                { cn: "羊肉", en: "Lamb / Mutton", emoji: "🍖", hint: "羊的肉类" },
+                { cn: "虾", en: "Shrimp / Prawn", emoji: "🦐", hint: "海产甲壳类动物" },
+                { cn: "鱼", en: "Fish", emoji: "🐟", hint: "水生脊椎动物" },
+                { cn: "螃蟹", en: "Crab", emoji: "🦀", hint: "有钳子的甲壳类海鲜" },
+                { cn: "鸡蛋", en: "Egg", emoji: "🥚", hint: "禽类产的卵" },
+                { cn: "豆腐", en: "Tofu", emoji: "🧊", hint: "大豆制成的白色凝固食品" },
+                { cn: "白菜", en: "Chinese Cabbage", emoji: "🥬", hint: "常见的绿色叶菜" },
+                { cn: "胡萝卜", en: "Carrot", emoji: "🥕", hint: "橙色的根茎蔬菜" },
+                { cn: "土豆", en: "Potato", emoji: "🥔", hint: "地下块茎类蔬菜" },
+                { cn: "番茄", en: "Tomato", emoji: "🍅", hint: "红色多汁的蔬果" },
+                { cn: "洋葱", en: "Onion", emoji: "🧅", hint: "层层包裹的球茎蔬菜" },
+                { cn: "大蒜", en: "Garlic", emoji: "🧄", hint: "白色瓣状调味蔬菜" },
+                { cn: "蘑菇", en: "Mushroom", emoji: "🍄", hint: "真菌类食材" },
+                { cn: "玉米", en: "Corn", emoji: "🌽", hint: "黄色颗粒的谷物" },
+                { cn: "茄子", en: "Eggplant", emoji: "🍆", hint: "紫色长圆形蔬菜" },
+                { cn: "黄瓜", en: "Cucumber", emoji: "🥒", hint: "绿色长条形蔬菜" },
+                { cn: "西兰花", en: "Broccoli", emoji: "🥦", hint: "绿色花球状蔬菜" },
+                { cn: "菠菜", en: "Spinach", emoji: "🍃", hint: "深绿色叶菜" },
+                { cn: "南瓜", en: "Pumpkin", emoji: "🎃", hint: "大型橙色瓜类" },
+                { cn: "米饭", en: "Rice", emoji: "🍚", hint: "水稻去壳后的谷物" },
+                { cn: "面粉", en: "Flour", emoji: "🌾", hint: "小麦磨成的粉末" },
+                { cn: "牛奶", en: "Milk", emoji: "🥛", hint: "奶牛的乳汁" },
+                { cn: "黄油", en: "Butter", emoji: "🧈", hint: "牛奶提炼的脂肪" },
+                { cn: "奶酪", en: "Cheese", emoji: "🧀", hint: "发酵的奶制品" },
+                { cn: "面包", en: "Bread", emoji: "🍞", hint: "面粉烘烤制成的食品" }
+            ],
+            seasonings: [
+                { cn: "盐", en: "Salt", emoji: "🧂", hint: "白色晶体调味品" },
+                { cn: "糖", en: "Sugar", emoji: "🍬", hint: "甜味白色晶体" },
+                { cn: "酱油", en: "Soy Sauce", emoji: "🍶", hint: "深褐色液体调味品" },
+                { cn: "醋", en: "Vinegar", emoji: "🍶", hint: "酸味的液体调味品" },
+                { cn: "辣椒", en: "Chili Pepper", emoji: "🌶️", hint: "辛辣的红色蔬果" },
+                { cn: "花椒", en: "Sichuan Pepper", emoji: "🫑", hint: "四川特产麻味香料" },
+                { cn: "八角", en: "Star Anise", emoji: "⭐", hint: "星形香料，用于炖肉" },
+                { cn: "桂皮", en: "Cinnamon", emoji: "🪵", hint: "卷状树皮香料" },
+                { cn: "姜", en: "Ginger", emoji: "🫚", hint: "黄色根茎，辛辣味" },
+                { cn: "葱", en: "Scallion / Green Onion", emoji: "🌿", hint: "绿色长条调味蔬菜" },
+                { cn: "香菜", en: "Cilantro / Coriander", emoji: "🌿", hint: "有特殊香味的绿叶" },
+                { cn: "芝麻油", en: "Sesame Oil", emoji: "🫗", hint: "芝麻榨取的香油" },
+                { cn: "蚝油", en: "Oyster Sauce", emoji: "🦪", hint: "用牡蛎熬制的酱汁" },
+                { cn: "豆瓣酱", en: "Bean Paste", emoji: "🥫", hint: "发酵豆类制成的酱料" },
+                { cn: "番茄酱", en: "Ketchup / Tomato Sauce", emoji: "🥫", hint: "番茄制成的红色酱料" },
+                { cn: "蛋黄酱", en: "Mayonnaise", emoji: "🥚", hint: "蛋黄和油制成的白色酱料" },
+                { cn: "芥末", en: "Mustard", emoji: "🟡", hint: "黄色辛辣酱料" },
+                { cn: "黑胡椒", en: "Black Pepper", emoji: "⚫", hint: "黑色颗粒状香料" },
+                { cn: "咖喱粉", en: "Curry Powder", emoji: "🟠", hint: "多种香料混合的黄色粉末" },
+                { cn: "蜂蜜", en: "Honey", emoji: "🍯", hint: "蜜蜂采集的甜液" },
+                { cn: "橄榄油", en: "Olive Oil", emoji: "🫒", hint: "橄榄榨取的植物油" },
+                { cn: "料酒", en: "Cooking Wine", emoji: "🍶", hint: "用于烹饪的黄酒" }
+            ],
+            desserts: [
+                { cn: "蛋糕", en: "Cake", emoji: "🎂", hint: "面粉、糖、蛋烘焙的甜点" },
+                { cn: "冰淇淋", en: "Ice Cream", emoji: "🍨", hint: "冷冻的奶油甜品" },
+                { cn: "巧克力", en: "Chocolate", emoji: "🍫", hint: "可可制成的甜食" },
+                { cn: "饼干", en: "Cookie / Biscuit", emoji: "🍪", hint: "小型烘焙甜点" },
+                { cn: "布丁", en: "Pudding", emoji: "🍮", hint: "软滑凝胶状甜品" },
+                { cn: "甜甜圈", en: "Donut", emoji: "🍩", hint: "环形油炸甜点" },
+                { cn: "马卡龙", en: "Macaron", emoji: "🍬", hint: "法式彩色夹心小圆饼" },
+                { cn: "提拉米苏", en: "Tiramisu", emoji: "🍰", hint: "意大利咖啡味甜点" },
+                { cn: "奶昔", en: "Milkshake", emoji: "🥤", hint: "牛奶和冰淇淋混合饮品" },
+                { cn: "果汁", en: "Juice", emoji: "🧃", hint: "水果榨取的饮料" },
+                { cn: "咖啡", en: "Coffee", emoji: "☕", hint: "咖啡豆冲泡的饮品" },
+                { cn: "茶", en: "Tea", emoji: "🍵", hint: "茶叶冲泡的热饮" },
+                { cn: "奶茶", en: "Bubble Tea / Milk Tea", emoji: "🧋", hint: "茶加奶和珍珠的饮品" },
+                { cn: "红酒", en: "Red Wine", emoji: "🍷", hint: "红葡萄酿造的酒" },
+                { cn: "啤酒", en: "Beer", emoji: "🍺", hint: "麦芽发酵的酒精饮料" },
+                { cn: "苹果", en: "Apple", emoji: "🍎", hint: "红色圆形水果" },
+                { cn: "香蕉", en: "Banana", emoji: "🍌", hint: "黄色弯形水果" },
+                { cn: "葡萄", en: "Grape", emoji: "🍇", hint: "成串的紫色小水果" },
+                { cn: "西瓜", en: "Watermelon", emoji: "🍉", hint: "大型绿色条纹瓜类" },
+                { cn: "草莓", en: "Strawberry", emoji: "🍓", hint: "红色心形小水果" },
+                { cn: "橙子", en: "Orange", emoji: "🍊", hint: "橙色柑橘类水果" },
+                { cn: "芒果", en: "Mango", emoji: "🥭", hint: "黄色热带水果" },
+                { cn: "柠檬", en: "Lemon", emoji: "🍋", hint: "黄色酸味水果" },
+                { cn: "樱桃", en: "Cherry", emoji: "🍒", hint: "红色小圆水果" }
+            ],
+            cooking: [
+                { cn: "炒", en: "Stir-fry", emoji: "🍳", hint: "高温快速翻动烹饪" },
+                { cn: "蒸", en: "Steam", emoji: "♨️", hint: "利用水蒸气加热烹饪" },
+                { cn: "煮", en: "Boil", emoji: "🫕", hint: "在水中加热至沸腾" },
+                { cn: "烤", en: "Roast / Bake", emoji: "🔥", hint: "用干热空气加热" },
+                { cn: "煎", en: "Pan-fry", emoji: "🍳", hint: "少量油在平底锅中加热" },
+                { cn: "炸", en: "Deep-fry", emoji: "🍟", hint: "大量热油中烹饪" },
+                { cn: "炖", en: "Stew / Braise", emoji: "🍲", hint: "小火慢煮入味" },
+                { cn: "焖", en: "Simmer", emoji: "🫕", hint: "盖锅小火慢煮" },
+                { cn: "腌", en: "Marinate / Pickle", emoji: "🥒", hint: "用调料浸泡入味" },
+                { cn: "切", en: "Cut / Chop", emoji: "🔪", hint: "用刀分割食材" },
+                { cn: "剁", en: "Mince", emoji: "🔪", hint: "将食材切成极小的碎末" },
+                { cn: "削", en: "Peel", emoji: "🥔", hint: "去除食材外皮" },
+                { cn: "拌", en: "Mix / Toss", emoji: "🥗", hint: "将食材混合均匀" },
+                { cn: "烤面包", en: "Toast", emoji: "🍞", hint: "将面包烤至金黄酥脆" },
+                { cn: "焯水", en: "Blanch", emoji: "💧", hint: "沸水中短暂烫煮" },
+                { cn: "勾芡", en: "Thicken with Starch", emoji: "🌾", hint: "加入淀粉使汤汁浓稠" },
+                { cn: "调味", en: "Season", emoji: "🧂", hint: "添加调料使食物有味道" },
+                { cn: "装盘", en: "Plate / Serve", emoji: "🍽️", hint: "将食物摆放到盘中" },
+                { cn: "烧烤", en: "Grill", emoji: "🍖", hint: "在烤架上直接加热烹饪" },
+                { cn: "煮沸", en: "Boil", emoji: "🫕", hint: "液体加热至100度冒泡" }
+            ]
+        };
+
+        // ===================== GAME STATE =====================
+        let gameState = {
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            streak: 0,
+            maxStreak: 0,
+            answers: [],
+            timer: null,
+            timeLeft: 15,
+            totalTime: 15,
+            selectedCategories: ['chinese', 'western', 'ingredients', 'seasonings', 'desserts', 'cooking'],
+            difficulty: 'easy',
+            totalQuestions: 10
+        };
+
+        // ===================== DOM ELEMENTS =====================
+        const screens = {
+            home: document.getElementById('homeScreen'),
+            game: document.getElementById('gameScreen'),
+            result: document.getElementById('resultScreen')
+        };
+
+        // ===================== UTILITY FUNCTIONS =====================
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function showScreen(screenName) {
+            Object.values(screens).forEach(s => s.classList.remove('active'));
+            screens[screenName].classList.add('active');
+        }
+
+        function createConfetti() {
+            const container = document.getElementById('confettiContainer');
+            container.innerHTML = '';
+            const colors = ['#E63946', '#F4A261', '#2A9D8F', '#E9C46A', '#1D3557', '#F1FAEE'];
+
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                container.appendChild(confetti);
+            }
+
+            setTimeout(() => container.innerHTML = '', 5000);
+        }
+
+        // ===================== CATEGORY SELECTION =====================
+        document.querySelectorAll('.category-card').forEach(card => {
+            card.addEventListener('click', () => {
+                card.classList.toggle('selected');
+                const cat = card.dataset.category;
+                if (card.classList.contains('selected')) {
+                    if (!gameState.selectedCategories.includes(cat)) {
+                        gameState.selectedCategories.push(cat);
+                    }
+                } else {
+                    gameState.selectedCategories = gameState.selectedCategories.filter(c => c !== cat);
+                }
+            });
+        });
+
+        // ===================== DIFFICULTY SELECTION =====================
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                gameState.difficulty = btn.dataset.diff;
+                gameState.totalQuestions = btn.dataset.diff === 'easy' ? 10 : btn.dataset.diff === 'medium' ? 20 : 30;
+            });
+        });
+
+        // ===================== START GAME =====================
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('randomBtn').addEventListener('click', () => {
+            gameState.selectedCategories = Object.keys(vocabulary);
+            document.querySelectorAll('.category-card').forEach(c => c.classList.add('selected'));
+            startGame();
+        });
+
+        function startGame() {
+            if (gameState.selectedCategories.length === 0) {
+                alert('请至少选择一个词汇类别！');
+                return;
+            }
+
+            // Collect all words from selected categories
+            let allWords = [];
+            gameState.selectedCategories.forEach(cat => {
+                allWords = allWords.concat(vocabulary[cat]);
+            });
+
+            if (allWords.length < 4) {
+                alert('所选类别词汇太少，请多选几个类别！');
+                return;
+            }
+
+            // Generate questions
+            const shuffled = shuffleArray(allWords);
+            gameState.questions = shuffled.slice(0, Math.min(gameState.totalQuestions, shuffled.length));
+            gameState.currentIndex = 0;
+            gameState.score = 0;
+            gameState.streak = 0;
+            gameState.maxStreak = 0;
+            gameState.answers = [];
+
+            document.getElementById('totalQ').textContent = gameState.questions.length;
+            document.getElementById('scoreDisplay').textContent = '0';
+            document.getElementById('streakIndicator').classList.remove('show');
+
+            showScreen('game');
+            loadQuestion();
+        }
+
+        // ===================== LOAD QUESTION =====================
+        function loadQuestion() {
+            const q = gameState.questions[gameState.currentIndex];
+            const isCnToEn = Math.random() > 0.5; // Randomly choose direction
+
+            document.getElementById('currentQ').textContent = gameState.currentIndex + 1;
+            document.getElementById('progressFill').style.width = 
+                ((gameState.currentIndex / gameState.questions.length) * 100) + '%';
+
+            document.getElementById('questionEmoji').textContent = q.emoji;
+            document.getElementById('hintText').classList.remove('show');
+            document.getElementById('hintText').textContent = '';
+            document.getElementById('feedback').classList.remove('show');
+            document.getElementById('nextBtn').classList.remove('show');
+
+            // Generate options
+            const allWords = gameState.questions.concat(
+                shuffleArray(Object.values(vocabulary).flat()).slice(0, 50)
+            );
+            const wrongOptions = shuffleArray(allWords.filter(w => w.en !== q.en))
+                .slice(0, 3);
+            const options = shuffleArray([q, ...wrongOptions]);
+
+            const optionsGrid = document.getElementById('optionsGrid');
+            optionsGrid.innerHTML = '';
+
+            if (isCnToEn) {
+                document.getElementById('questionType').textContent = '选择正确的英文翻译';
+                document.getElementById('questionText').innerHTML = 
+                    '"<span class="highlight">' + q.cn + '</span>" 的英文是？';
+
+                options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = opt.en;
+                    btn.addEventListener('click', () => handleAnswer(opt, q, btn, isCnToEn));
+                    optionsGrid.appendChild(btn);
+                });
+            } else {
+                document.getElementById('questionType').textContent = '选择正确的中文翻译';
+                document.getElementById('questionText').innerHTML = 
+                    '"<span class="highlight">' + q.en + '</span>" 是什么意思？';
+
+                options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = opt.cn;
+                    btn.addEventListener('click', () => handleAnswer(opt, q, btn, isCnToEn));
+                    optionsGrid.appendChild(btn);
+                });
+            }
+
+            // Reset timer
+            gameState.timeLeft = gameState.totalTime;
+            updateTimer();
+            if (gameState.timer) clearInterval(gameState.timer);
+            gameState.timer = setInterval(() => {
+                gameState.timeLeft--;
+                updateTimer();
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timer);
+                    handleTimeout(q, isCnToEn);
+                }
+            }, 1000);
+        }
+
+        function updateTimer() {
+            const fill = document.getElementById('timerFill');
+            const pct = (gameState.timeLeft / gameState.totalTime) * 100;
+            fill.style.width = pct + '%';
+            fill.classList.toggle('urgent', pct < 30);
+        }
+
+        function handleTimeout(correctQ, isCnToEn) {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => {
+                btn.classList.add('disabled');
+                if ((isCnToEn && btn.textContent === correctQ.en) || 
+                    (!isCnToEn && btn.textContent === correctQ.cn)) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            showFeedback(false, correctQ, isCnToEn);
+            gameState.streak = 0;
+            document.getElementById('streakIndicator').classList.remove('show');
+        }
+
+        function handleAnswer(selected, correct, btn, isCnToEn) {
+            clearInterval(gameState.timer);
+
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(b => b.classList.add('disabled'));
+
+            const isCorrect = selected.en === correct.en;
+
+            if (isCorrect) {
+                btn.classList.add('correct');
+                gameState.score++;
+                gameState.streak++;
+                if (gameState.streak > gameState.maxStreak) gameState.maxStreak = gameState.streak;
+
+                // Show streak
+                if (gameState.streak >= 3) {
+                    document.getElementById('streakCount').textContent = gameState.streak;
+                    document.getElementById('streakIndicator').classList.add('show');
+                }
+            } else {
+                btn.classList.add('wrong');
+                // Highlight correct answer
+                buttons.forEach(b => {
+                    if ((isCnToEn && b.textContent === correct.en) || 
+                        (!isCnToEn && b.textContent === correct.cn)) {
+                        b.classList.add('correct');
+                    }
+                });
+                gameState.streak = 0;
+                document.getElementById('streakIndicator').classList.remove('show');
+            }
+
+            document.getElementById('scoreDisplay').textContent = gameState.score;
+            showFeedback(isCorrect, correct, isCnToEn);
+        }
+
+        function showFeedback(isCorrect, correct, isCnToEn) {
+            const feedback = document.getElementById('feedback');
+            feedback.className = 'feedback show ' + (isCorrect ? 'correct' : 'wrong');
+
+            if (isCorrect) {
+                feedback.textContent = '✅ 正确! ' + correct.cn + ' = ' + correct.en;
+            } else {
+                feedback.textContent = '❌ 错误! 正确答案是: ' + correct.cn + ' (' + correct.en + ')';
+            }
+
+            gameState.answers.push({
+                question: correct,
+                correct: isCorrect,
+                direction: isCnToEn ? 'cn->en' : 'en->cn'
+            });
+
+            document.getElementById('nextBtn').classList.add('show');
+        }
+
+        // ===================== HINT =====================
+        document.getElementById('hintBtn').addEventListener('click', () => {
+            const q = gameState.questions[gameState.currentIndex];
+            const hintText = document.getElementById('hintText');
+            hintText.textContent = '💡 ' + q.hint;
+            hintText.classList.add('show');
+        });
+
+        // ===================== NEXT QUESTION =====================
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            gameState.currentIndex++;
+            if (gameState.currentIndex >= gameState.questions.length) {
+                showResults();
+            } else {
+                loadQuestion();
+            }
+        });
+
+        // ===================== SHOW RESULTS =====================
+        function showResults() {
+            showScreen('result');
+
+            const total = gameState.questions.length;
+            const correct = gameState.score;
+            const wrong = total - correct;
+            const accuracy = Math.round((correct / total) * 100);
+
+            document.getElementById('finalScore').textContent = correct;
+            document.getElementById('finalTotal').textContent = total;
+            document.getElementById('statCorrect').textContent = correct;
+            document.getElementById('statWrong').textContent = wrong;
+            document.getElementById('statAccuracy').textContent = accuracy + '%';
+
+            // Determine message and emoji
+            let emoji, title, message;
+            if (accuracy === 100) {
+                emoji = '🏆';
+                title = '完美通关!';
+                message = '太神了！全部答对，你是真正的美食词汇大师！';
+                createConfetti();
+            } else if (accuracy >= 80) {
+                emoji = '🌟';
+                title = '优秀!';
+                message = '非常棒！你的美食词汇掌握得很扎实！';
+                createConfetti();
+            } else if (accuracy >= 60) {
+                emoji = '👍';
+                title = '不错!';
+                message = '表现不错，继续加油学习更多词汇！';
+            } else if (accuracy >= 40) {
+                emoji = '💪';
+                title = '继续加油!';
+                message = '还有进步空间，多练习会更好！';
+            } else {
+                emoji = '📚';
+                title = '再接再厉!';
+                message = '别灰心，学习是一个过程，再来一次吧！';
+            }
+
+            document.getElementById('resultEmoji').textContent = emoji;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultMessage').textContent = message;
+
+            // Show review
+            const reviewList = document.getElementById('reviewList');
+            reviewList.innerHTML = '';
+
+            gameState.answers.forEach((ans, idx) => {
+                const item = document.createElement('div');
+                item.className = 'review-item ' + (ans.correct ? 'correct' : 'wrong');
+                item.innerHTML = `
+                    <span class="review-emoji">${ans.question.emoji}</span>
+                    <div class="review-text">
+                        <div class="review-cn">${ans.question.cn}</div>
+                        <div class="review-en">${ans.question.en}</div>
+                    </div>
+                    <span class="review-status">${ans.correct ? '✅' : '❌'}</span>
+                `;
+                reviewList.appendChild(item);
+            });
+        }
+
+        // ===================== NAVIGATION =====================
+        document.getElementById('quitBtn').addEventListener('click', () => {
+            if (confirm('确定要退出当前游戏吗？')) {
+                clearInterval(gameState.timer);
+                showScreen('home');
+            }
+        });
+
+        document.getElementById('restartBtn').addEventListener('click', startGame);
+
+        document.getElementById('homeBtn').addEventListener('click', () => {
+            showScreen('home');
+        });
+    </script>
+</body>
+</html>
